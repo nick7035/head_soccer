@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>온라인 헤드 사커 (1v1 / 2v2 / 3v3)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 전체 화면 컨테이너 (16:9 비율 반응형 스케일 유지) -->
+  <div id="app-wrapper">
+    <div id="stage-container">
+      <!-- 대형 와이드 게임 캔버스 (내부 해상도 1920x1080) -->
+      <canvas id="gameCanvas" width="1920" height="1080"></canvas>
+
+      <!-- 상단 HUD (경기 중 표시: 좌/우 팀명: 점수, 중앙 타이머) -->
+      <div id="hud" class="hidden">
+        <div class="hud-team team-a">
+          <span id="hudTeamAName">Korea</span>: <span id="hudScoreA">0</span>
+        </div>
+        <div class="hud-timer-box">
+          <div id="hudTimer">02:00</div>
+          <div id="hudSubStatus" class="sub-status">2 vs 2 HEAD SOCCER</div>
+        </div>
+        <div class="hud-team team-b">
+          <span id="hudTeamBName">Brazil</span>: <span id="hudScoreB">0</span>
+        </div>
+      </div>
+
+      <!-- 1. 시작 화면 (닉네임 입력 -> 방 만들기 / 방 코드로 입장) -->
+      <div id="homeOverlay" class="overlay">
+        <div class="panel home-panel">
+          <div class="badge">1v1 · 2v2 · 3v3 ONLINE MULTIPLAYER</div>
+          <h1>⚽ HEAD SOCCER</h1>
+          <p class="subtitle">확장된 대형 경기장에서 즐기는 1대1 / 2대2 / 3대3 물리 축구 게임</p>
+
+          <div class="form-group">
+            <label for="nicknameInput">닉네임</label>
+            <input type="text" id="nicknameInput" maxlength="12" placeholder="닉네임을 입력하세요 (예: 손흥민)" />
+          </div>
+
+          <div class="home-actions">
+            <button id="createRoomBtn" class="btn btn-primary">새 방 만들기</button>
+            <div class="join-row">
+              <input type="text" id="roomCodeInput" maxlength="4" placeholder="방 코드 (4자리)" />
+              <button id="joinRoomBtn" class="btn btn-accent">코드로 입장</button>
+            </div>
+          </div>
+
+          <div id="homeError" class="error-msg"></div>
+
+          <div class="controls-guide">
+            <div><strong>이동:</strong> ← → (A / D)</div>
+            <div><strong>점프:</strong> ↑ (W)</div>
+            <div><strong>강슛:</strong> Space</div>
+            <div><strong>스킬:</strong> E (10초)</div>
+            <div><strong>감정표현:</strong> 1😂 2✌️ 3😢 4😝</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 대기실 로비 화면 (모드 1v1/2v2/3v3 선택, A팀/B팀 슬롯 선택, 스킬 선택, 준비) -->
+      <div id="lobbyOverlay" class="overlay hidden">
+        <div class="panel lobby-panel">
+          <div class="lobby-header">
+            <div>
+              <span class="room-code-label">방 코드</span>
+              <span id="lobbyRoomCode" class="room-code-badge">ABCD</span>
+              <button id="copyCodeBtn" class="btn-small">복사</button>
+            </div>
+            <div class="lobby-settings">
+              <label>
+                모드:
+                <select id="teamSizeSelect">
+                  <option value="1">1 vs 1</option>
+                  <option value="2" selected>2 vs 2</option>
+                  <option value="3">3 vs 3</option>
+                </select>
+              </label>
+              <label>
+                시간:
+                <select id="durationSelect">
+                  <option value="60">1분</option>
+                  <option value="120" selected>2분</option>
+                  <option value="180">3분</option>
+                </select>
+              </label>
+              <label>
+                경기장 테마:
+                <select id="themeSelect">
+                  <option value="grass" selected>🌿 잔디 구장</option>
+                  <option value="ice">🧊 얼음 빙판 (미끄러짐)</option>
+                  <option value="space">🌌 우주 구장 (저중력)</option>
+                </select>
+              </label>
+              <label>
+                날씨:
+                <select id="weatherSelect">
+                  <option value="clear" selected>☀️ 맑음</option>
+                  <option value="rain">🌧️ 폭우 (무거운 공)</option>
+                  <option value="snow">❄️ 폭설</option>
+                  <option value="wind">💨 강풍 (바람 영향)</option>
+                </select>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="itemsCheckbox" checked />
+                🎁 아이템 박스
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="fillBotsCheckbox" checked />
+                🤖 AI 자동 채우기
+              </label>
+            </div>
+          </div>
+
+          <!-- 내 액티브 스킬 선택 영역 (쿨타임 10초, E키 발동) -->
+          <div class="skill-picker-bar">
+            <div class="skill-picker-title">✨ 내 스킬 선택 <span>(경기 중 <strong>E키</strong> 발동 / 쿨타임 10초)</span></div>
+            <div class="skill-options">
+              <button type="button" class="skill-card-btn active" data-skill="dash">
+                <span class="skill-icon">⚡</span>
+                <div class="skill-meta">
+                  <strong>순간 가속 대시</strong>
+                  <small>전방 초고속 돌진 & 상대 충돌 시 넉백</small>
+                </div>
+              </button>
+              <button type="button" class="skill-card-btn" data-skill="fire">
+                <span class="skill-icon">🔥</span>
+                <div class="skill-meta">
+                  <strong>파이어 샷</strong>
+                  <small>다음 킥/헤딩 시 초고속 화염 강슛 발사</small>
+                </div>
+              </button>
+              <button type="button" class="skill-card-btn" data-skill="freeze">
+                <span class="skill-icon">❄️</span>
+                <div class="skill-meta">
+                  <strong>아이스 빙결</strong>
+                  <small>주변 상대 즉시 얼음 빙결 & 아이스 볼</small>
+                </div>
+              </button>
+              <button type="button" class="skill-card-btn" data-skill="giant">
+                <span class="skill-icon">🗿</span>
+                <div class="skill-meta">
+                  <strong>거대화 (2초)</strong>
+                  <small>2초간 몸집 2배 거대화 & 파워 상승</small>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 팀 슬롯 영역 (모드에 따라 1~3개씩 동적 렌더링) -->
+          <div class="teams-container">
+            <!-- A팀 -->
+            <div class="team-column team-a-col">
+              <div class="team-header">
+                <span class="team-dot dot-a"></span>
+                <input type="text" id="teamANameInput" class="team-name-input" value="Korea" maxlength="10" />
+                <span class="team-tag">(왼쪽 진영)</span>
+              </div>
+              <div id="teamASlots" class="slots-list"></div>
+            </div>
+
+            <div class="vs-divider">VS</div>
+
+            <!-- B팀 -->
+            <div class="team-column team-b-col">
+              <div class="team-header">
+                <span class="team-dot dot-b"></span>
+                <input type="text" id="teamBNameInput" class="team-name-input" value="Brazil" maxlength="10" />
+                <span class="team-tag">(오른쪽 진영)</span>
+              </div>
+              <div id="teamBSlots" class="slots-list"></div>
+            </div>
+          </div>
+
+          <p class="lobby-hint">
+            💡 상단에서 <strong>모드·테마·날씨·아이템</strong>을 설정할 수 있습니다. <strong>아무 슬롯이나 클릭하면 해당 자리(사람/봇/빈자리)와 즉시 팀·자리가 바뀝니다!</strong>
+          </p>
+
+          <div class="lobby-footer">
+            <button id="readyBtn" class="btn btn-ready">준비 완료 (READY)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 경기 종료 결과 오버레이 -->
+      <div id="resultOverlay" class="overlay hidden">
+        <div class="panel result-panel">
+          <div class="badge">FULL TIME</div>
+          <h2 id="resultTitle">승리!</h2>
+          <div id="resultScoreText" class="result-score">Korea 2 : 1 Brazil</div>
+          <button id="backToLobbyBtn" class="btn btn-primary">대기실로 돌아가기</button>
+        </div>
+      </div>
+
+      <!-- 4. 모바일 터치 컨트롤 (화면 하단에 좌/우/점프/킥/스킬 터치 버튼 표시) -->
+      <div id="mobileControls">
+        <div class="touch-left-group">
+          <button id="btnTouchLeft" class="touch-btn" aria-label="왼쪽 이동">◀</button>
+          <button id="btnTouchRight" class="touch-btn" aria-label="오른쪽 이동">▶</button>
+        </div>
+        <div class="touch-right-group">
+          <button id="btnTouchSkill" class="touch-btn touch-skill" aria-label="스킬">SKILL ✨</button>
+          <button id="btnTouchJump" class="touch-btn touch-jump" aria-label="점프">JUMP ▲</button>
+          <button id="btnTouchKick" class="touch-btn touch-kick" aria-label="킥">KICK ⚽</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Socket.io 클라이언트 라이브러리 및 게임 스크립트 -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

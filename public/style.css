@@ -1,0 +1,621 @@
+/* 2v2 온라인 헤드 사커 스타일시트 */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body, html {
+  width: 100%;
+  height: 100%;
+  background-color: #0b132b;
+  font-family: 'Pretendard', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+/* 화면 비율 16:9 유지하며 창 크기에 맞게 반응형 스케일 */
+#app-wrapper {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #1c2541 0%, #0b132b 100%);
+}
+
+#stage-container {
+  position: relative;
+  width: min(100vw, 177.78vh);
+  height: min(56.25vw, 100vh);
+  aspect-ratio: 16 / 9;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1e90ff;
+}
+
+#gameCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==================== 상단 경기 HUD ==================== */
+#hud {
+  position: absolute;
+  top: 2%;
+  left: 4%;
+  right: 4%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-team {
+  min-width: 240px;
+  padding: 10px 22px;
+  border-radius: 14px;
+  font-size: clamp(16px, 2.2vw, 28px);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.hud-team.team-a {
+  background: linear-gradient(135deg, rgba(229, 57, 53, 0.92), rgba(183, 28, 28, 0.92));
+  text-align: left;
+}
+
+.hud-team.team-b {
+  background: linear-gradient(135deg, rgba(30, 136, 229, 0.92), rgba(13, 71, 161, 0.92));
+  text-align: right;
+}
+
+.hud-timer-box {
+  background: rgba(15, 23, 42, 0.88);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 16px;
+  padding: 6px 28px;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+}
+
+#hudTimer {
+  font-size: clamp(20px, 3vw, 38px);
+  font-weight: 900;
+  color: #facc15;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+#hudTimer.golden-goal {
+  color: #fb7185;
+  animation: pulse 0.8s infinite alternate;
+}
+
+.sub-status {
+  font-size: clamp(9px, 1vw, 12px);
+  color: #cbd5e1;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+@keyframes pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+/* ==================== 오버레이 패널 (홈 / 로비 / 결과) ==================== */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 19, 43, 0.72);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  padding: 16px;
+}
+
+.panel {
+  background: rgba(23, 37, 84, 0.94);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 20px;
+  padding: clamp(16px, 2.8vw, 32px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  width: 100%;
+}
+
+.home-panel {
+  max-width: 480px;
+  text-align: center;
+}
+
+.lobby-panel {
+  max-width: 860px;
+}
+
+.result-panel {
+  max-width: 440px;
+  text-align: center;
+}
+
+.badge {
+  display: inline-block;
+  background: #f59e0b;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+
+h1 {
+  font-size: clamp(24px, 3.2vw, 36px);
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #cbd5e1;
+  margin-bottom: 20px;
+}
+
+.form-group {
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #93c5fd;
+  margin-bottom: 6px;
+}
+
+input[type="text"], select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  background: rgba(15, 23, 42, 0.85);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  outline: none;
+}
+
+input[type="text"]:focus, select:focus {
+  border-color: #38bdf8;
+}
+
+.home-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.join-row {
+  display: flex;
+  gap: 8px;
+}
+
+.join-row input {
+  flex: 1;
+  text-transform: uppercase;
+  text-align: center;
+  letter-spacing: 3px;
+  font-weight: 800;
+}
+
+.btn {
+  cursor: pointer;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: 800;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #ffffff;
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.btn-ready {
+  width: 100%;
+  padding: 14px;
+  font-size: 18px;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #0f172a;
+}
+
+.btn-ready.is-ready {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+}
+
+.btn-small {
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.error-msg {
+  min-height: 20px;
+  margin-top: 10px;
+  color: #fda4af;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.controls-guide {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  justify-content: space-around;
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+/* ==================== 로비 대기실 ==================== */
+.lobby-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  margin-bottom: 16px;
+}
+
+.room-code-label {
+  font-size: 13px;
+  color: #93c5fd;
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+.room-code-badge {
+  background: #0f172a;
+  color: #facc15;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  border: 1px solid rgba(250, 204, 21, 0.4);
+  margin-right: 6px;
+}
+
+.lobby-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lobby-settings select {
+  width: auto;
+  padding: 5px 8px;
+  font-size: 12px;
+  margin-left: 3px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* ==================== 대기실 스킬 선택 바 ==================== */
+.skill-picker-bar {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.skill-picker-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #facc15;
+  margin-bottom: 8px;
+}
+
+.skill-picker-title span {
+  color: #cbd5e1;
+  font-weight: 600;
+  font-size: 12px;
+  margin-left: 6px;
+}
+
+.skill-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.skill-card-btn {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  background: rgba(30, 41, 59, 0.85);
+  color: #f8fafc;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.skill-card-btn:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.skill-card-btn.active {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.16);
+  box-shadow: 0 0 15px rgba(250, 204, 21, 0.25);
+}
+
+.skill-icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.skill-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.skill-meta strong {
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.skill-meta small {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.slot-skill-badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fde047;
+}
+
+.touch-skill {
+  background: rgba(147, 51, 234, 0.8);
+}
+
+.teams-container {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.team-column {
+  background: rgba(15, 23, 42, 0.65);
+  border-radius: 14px;
+  padding: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+}
+
+.team-a-col {
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+.team-b-col {
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+.team-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.team-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.dot-a { background: #ef4444; }
+.dot-b { background: #3b82f6; }
+
+.team-name-input {
+  width: 120px !important;
+  padding: 6px 10px !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+}
+
+.team-tag {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.vs-divider {
+  font-size: 22px;
+  font-weight: 900;
+  color: #facc15;
+}
+
+.slot-card {
+  background: rgba(30, 41, 59, 0.9);
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.slot-card:last-child {
+  margin-bottom: 0;
+}
+
+.slot-card:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.slot-card.my-slot {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.12);
+}
+
+.slot-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.slot-status {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.status-ready {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.status-wait {
+  background: #64748b;
+  color: #f8fafc;
+}
+
+.status-empty {
+  background: rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+}
+
+.lobby-hint {
+  font-size: 13px;
+  color: #cbd5e1;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.result-score {
+  font-size: 28px;
+  font-weight: 900;
+  color: #facc15;
+  margin: 16px 0 24px;
+}
+
+/* ==================== 모바일 터치 버튼 ==================== */
+#mobileControls {
+  position: absolute;
+  bottom: 16px;
+  left: 20px;
+  right: 20px;
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* 터치 기기이거나 작은 화면에서 모바일 조작 버튼 표시 */
+@media (pointer: coarse), (max-width: 920px) {
+  #mobileControls.active {
+    display: flex;
+  }
+}
+
+.touch-left-group, .touch-right-group {
+  display: flex;
+  gap: 14px;
+  pointer-events: auto;
+}
+
+.touch-btn {
+  width: clamp(64px, 9vw, 88px);
+  height: clamp(64px, 9vw, 88px);
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.65);
+  background: rgba(15, 23, 42, 0.65);
+  color: #ffffff;
+  font-size: clamp(15px, 2vw, 20px);
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  touch-action: none;
+}
+
+.touch-btn.pressed {
+  background: rgba(250, 204, 21, 0.85);
+  color: #0f172a;
+  transform: scale(0.94);
+}
+
+.touch-jump {
+  background: rgba(37, 99, 235, 0.72);
+}
+
+.touch-kick {
+  background: rgba(220, 38, 38, 0.78);
+}
